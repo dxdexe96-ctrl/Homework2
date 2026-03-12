@@ -1,22 +1,14 @@
 package ru.fefu.homework2
 
 
-import android.health.connect.datatypes.ExerciseRoute
 import android.os.Bundle
-import android.os.Trace
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.util.trace
-import androidx.lifecycle.ViewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -42,7 +34,10 @@ class MainActivity : ComponentActivity() {
                         startDestination = Traces.Home.route
                     )
                     {
-                        composable(Traces.Home.route) {WelcomeScreen(nav)}
+                        composable(Traces.History.route) {
+                            HistoryScreen(nav, viewModel)
+                        }
+                        composable(Traces.Home.route) {WelcomeScreen(nav, viewModel)}
                         composable(Traces.Input.route) {OrderScreen(nav,viewModel)}
                         composable(
                             Traces.Result("{id}").route, arguments = listOf(
@@ -68,5 +63,6 @@ sealed class Traces(val route: String) {
     object Home : Traces("home")
     object Input : Traces("megainput")
     class Result(id: String) : Traces("result/${id}")
+    object History : Traces("history")
 }
 

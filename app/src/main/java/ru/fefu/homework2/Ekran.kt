@@ -1,28 +1,25 @@
 package ru.fefu.homework2
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.materialIcon
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.navigation.NavType
+
 
 @Composable
-fun WelcomeScreen(nav: NavController) {
+fun WelcomeScreen(nav: NavController, vievModel: AppVievModel) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = "Приложение для раздела чека\n на нескольких человек",
@@ -35,6 +32,15 @@ fun WelcomeScreen(nav: NavController) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = "Приступить ", fontSize = 18.sp)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Button(
+            onClick = { nav.navigate(Traces.History.route) },
+            enabled = vievModel.history.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = "История расчётов", fontSize = 18.sp)
         }
     }
 }
@@ -52,7 +58,12 @@ fun OrderScreen(nav: NavController, vievModel: AppVievModel) {
         )
         OutlinedTextField(
             value = vievModel.amountofpeople.value.toString(),
-            onValueChange = { vievModel.amountofpeople.value = it.toInt() },
+            onValueChange = { newValue ->
+                val intValue = newValue.toIntOrNull()
+                if (intValue != null) {
+                    vievModel.amountofpeople.value = intValue
+                }
+            },
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
         )
 
@@ -97,7 +108,7 @@ fun OrderScreen(nav: NavController, vievModel: AppVievModel) {
 @Composable
 fun RecipeScreen(nav: NavController, idzakaza: Int, vievModel: AppVievModel) {
 
-    val result = vievModel.history.value[idzakaza]
+    val result = vievModel.history[idzakaza]
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -136,6 +147,39 @@ fun RecipeScreen(nav: NavController, idzakaza: Int, vievModel: AppVievModel) {
         )
         {
             Text(text = "Вернуться домой", fontSize = 18.sp)
+        }
+    }
+}
+
+@Composable
+fun HistoryScreen(nav: NavController, vievModel: AppVievModel) {
+    val lastFive = if (vievModel.history.size <= 5) {
+        vievModel.history.mapIndexed { idx, result -> Pair(idx, result) }
+    } else {
+        vievModel.history.takeLast(5).mapIndexed { i, result ->
+            Pair(vievModel.history.size - 5 + i, result)
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "История расчётов",
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+        lastFive.forEach { (index, result) ->
+            Button(
+                onClick = { nav.navigate(Traces.Result(index.toString()).route) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "Расчёт #${index + 1} — ${"%.2f".format(result.perPerson)} ₽/чел")
+            }
+        }
+        Button(
+            onClick = { nav.navigateUp() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = "Назад", fontSize = 18.sp)
         }
     }
 }

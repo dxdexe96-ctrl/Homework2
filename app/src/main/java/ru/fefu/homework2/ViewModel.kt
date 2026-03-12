@@ -1,9 +1,7 @@
 package ru.fefu.homework2
 
-import androidx.compose.runtime.remember
-
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.ViewModel
 
 
@@ -13,21 +11,24 @@ class AppVievModel: ViewModel(){
     val amountofpeople = mutableStateOf(0)
     val money =  mutableStateOf(0)
     val idzakaza = mutableStateOf(0)
-    val history = mutableStateOf(mutableListOf<Result>())
-    fun calculation()
-    {
-        history.value.add(idzakaza.value,
-            Result(
-                money.value*0.2f,
-                money.value*1.2f,
-                money.value*1.2f/amountofpeople.value
-            )
+    val history = mutableStateListOf<Result>()
+    fun calculation()    {
+        val result = Result(
+            tip = money.value * 0.2f,
+            totalWithTip = money.value * 1.2f,
+            perPerson = money.value * 1.2f / amountofpeople.value
         )
+        if (idzakaza.value < history.size) {
+            history[idzakaza.value] = result
+        } else {
+            history.add(result)
+            idzakaza.value = history.size - 1
+        }
     }
 
     fun reset ()
     {
-        idzakaza.value++
+        idzakaza.value = history.size
         amountofpeople.value = 0
         money.value = 0
     }
